@@ -86,21 +86,23 @@ export const normalizeExchangeSymbol = (
 };
 
 export const formatDisplaySymbol = (instrument: Instrument) => {
-  const baseSymbol = `${instrument.base}/${instrument.quote}`;
+  return formatTradingViewLikeSymbol(instrument);
+};
 
+export const formatTradingViewLikeSymbol = (instrument: Instrument) => {
   if (instrument.marketType === "linear_perp") {
-    return `${baseSymbol} 무기한`;
+    return `${instrument.base}${instrument.quote}.P`;
   }
 
   if (instrument.marketType === "inverse_perp") {
-    return `${baseSymbol} 코인 무기한`;
+    return `${instrument.base}${instrument.quote}.P`;
   }
 
   if (instrument.marketType === "dated_future") {
-    return `${baseSymbol} 만기 선물`;
+    return instrument.symbol.toUpperCase().replace(/[^A-Z0-9_]/g, "");
   }
 
-  return baseSymbol;
+  return `${instrument.base}${instrument.quote}`;
 };
 
 export const formatInstrumentPair = (instrument: Instrument) => {
@@ -137,11 +139,31 @@ export const formatMarketTypeLabel = (instrument: Instrument) => {
   return "마크 가격";
 };
 
+export const formatTradingViewMarketKind = (instrument: Pick<Instrument, "marketType">) => {
+  if (instrument.marketType === "spot") {
+    return "spot";
+  }
+
+  if (instrument.marketType === "linear_perp" || instrument.marketType === "inverse_perp") {
+    return "swap";
+  }
+
+  if (instrument.marketType === "dated_future") {
+    return "futures";
+  }
+
+  if (instrument.marketType === "index") {
+    return "index";
+  }
+
+  return "mark";
+};
+
 export const formatInstrumentBadgeLabel = (instrument: Instrument) =>
-  instrument.marketType === "spot" ? "현물" : "선물";
+  formatTradingViewLikeSymbol(instrument);
 
 export const formatInstrumentIdentity = (instrument: Instrument) =>
-  `${formatInstrumentPair(instrument)} · ${formatExchangeLabel(instrument.exchange)} · ${formatMarketTypeLabel(instrument)}`;
+  `${formatTradingViewLikeSymbol(instrument)} · ${formatExchangeLabel(instrument.exchange)}`;
 
 export const instrumentToTradingViewSymbol = (instrument: Instrument) =>
   `${instrument.exchange.toUpperCase()}:${marketTypeToTickerToken(instrument.marketType)}:${instrument.base}${instrument.quote}`;
@@ -188,7 +210,7 @@ export const tradingViewSymbolToInstrumentId = (ticker: string) =>
   buildInstrumentId(parseTradingViewTicker(ticker));
 
 export const instrumentToSymbolInfo = (instrument: Instrument): TradingViewSymbolInfo => ({
-  name: formatDisplaySymbol(instrument),
+  name: formatTradingViewLikeSymbol(instrument),
   ticker: instrumentToTradingViewSymbol(instrument),
   description: formatInstrumentIdentity(instrument),
   type: "crypto",
@@ -206,7 +228,7 @@ export const instrumentToSymbolInfo = (instrument: Instrument): TradingViewSymbo
 });
 
 export const instrumentToSearchResult = (instrument: Instrument): TradingViewSearchResult => ({
-  symbol: formatDisplaySymbol(instrument),
+  symbol: formatTradingViewLikeSymbol(instrument),
   full_name: instrumentToTradingViewSymbol(instrument),
   description: instrument.description,
   exchange: instrument.exchange,

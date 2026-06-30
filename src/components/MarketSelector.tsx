@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { ChartState, ChartStateUpdate, ExchangeId, Instrument, MarketType } from "@/lib/types/market";
+import { formatTradingViewLikeSymbol, formatTradingViewMarketKind } from "@/lib/tradingview/symbolMapper";
 import {
   formatRealtimeOHLCVCapability,
   getInstrumentCapabilities,
@@ -10,10 +11,8 @@ import {
   isIntervalSupported
 } from "@/lib/market/exchangeCapabilities";
 import {
-  exchangeOptions,
   getExchangeOption,
   getInstruments,
-  getMarketTypeOptionsForExchange,
   providerNotImplementedMessage
 } from "@/lib/market/exchangeRegistry";
 import { internalIntervals, intervalLabels, type InternalInterval } from "@/lib/market/timeframeMapper";
@@ -24,29 +23,26 @@ type MarketSelectorProps = {
   onUpdateChartState: (update: ChartStateUpdate) => void;
 };
 
-const selectFirstInstrument = (
-  exchange: ExchangeId,
-  marketType: MarketType,
-  query: string
-): Instrument | undefined =>
-  getInstruments({
-    exchange,
-    marketType,
-    query
-  })[0] ??
-  getInstruments({
-    exchange,
-    marketType
-  })[0];
-
 const formatUserNotice = (message: string) =>
   message.replaceAll("provider", "연결").replaceAll("Provider", "연결").replaceAll("fallback", "기본 안내");
 
+const marketFilters: Array<{ id: "all" | MarketType; label: string }> = [
+  { id: "all", label: "전체" },
+  { id: "spot", label: "현물" },
+  { id: "linear_perp", label: "무기한" },
+  { id: "inverse_perp", label: "코인 선물" },
+  { id: "dated_future", label: "만기 선물" }
+];
+
+const formatExchangeLabel = (exchange: ExchangeId) => getExchangeOption(exchange)?.label ?? exchange;
+const formatMarketLabel = (instrument: Pick<Instrument, "marketType">) => formatTradingViewMarketKind(instrument);
+
 export function MarketSelector({ chartState, onSelectInstrument, onUpdateChartState }: MarketSelectorProps) {
   const [symbolQuery, setSymbolQuery] = useState("");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [marketFilter, setMarketFilter] = useState<"all" | MarketType>("all");
   const selectedExchangeOption = getExchangeOption(chartState.selectedExchange);
   const isProviderEnabled = selectedExchangeOption?.isProviderEnabled ?? false;
-  const marketTypeOptions = getMarketTypeOptionsForExchange(chartState.selectedExchange);
   const intervalCapabilities = getIntervalCapabilities(
     chartState.selectedInstrument.exchange,
     chartState.selectedInstrument.marketType
@@ -57,47 +53,11 @@ export function MarketSelector({ chartState, onSelectInstrument, onUpdateChartSt
   const matchingInstruments = useMemo(
     () =>
       getInstruments({
-        exchange: chartState.selectedExchange,
-        marketType: chartState.selectedMarketType,
+        marketType: marketFilter === "all" ? undefined : marketFilter,
         query: symbolQuery
       }),
-    [chartState.selectedExchange, chartState.selectedMarketType, symbolQuery]
+    [marketFilter, symbolQuery]
   );
-
-  const handleExchangeChange = (exchange: ExchangeId) => {
-    const supportedMarketTypes = getMarketTypeOptionsForExchange(exchange);
-    const nextMarketType = supportedMarketTypes.some((marketType) => marketType.id === chartState.selectedMarketType)
-      ? chartState.selectedMarketType
-      : supportedMarketTypes[0]?.id;
-
-    if (!nextMarketType) {
-      onUpdateChartState({ selectedExchange: exchange });
-      return;
-    }
-
-    const nextInstrument = selectFirstInstrument(exchange, nextMarketType, symbolQuery);
-
-    if (nextInstrument) {
-      onSelectInstrument(nextInstrument);
-      return;
-    }
-
-    onUpdateChartState({
-      selectedExchange: exchange,
-      selectedMarketType: nextMarketType
-    });
-  };
-
-  const handleMarketTypeChange = (marketType: MarketType) => {
-    const nextInstrument = selectFirstInstrument(chartState.selectedExchange, marketType, symbolQuery);
-
-    if (nextInstrument) {
-      onSelectInstrument(nextInstrument);
-      return;
-    }
-
-    onUpdateChartState({ selectedMarketType: marketType });
-  };
 
   const handleIntervalChange = (interval: InternalInterval) => {
     if (!isIntervalSupported(chartState.selectedInstrument, interval)) {
@@ -109,43 +69,15 @@ export function MarketSelector({ chartState, onSelectInstrument, onUpdateChartSt
 
   return (
     <section className="market-selector" aria-label="시장 선택">
-      <label>
-        <span>거래소</span>
-        <select
-          value={chartState.selectedExchange}
-          onChange={(event) => handleExchangeChange(event.target.value)}
-        >
-          {exchangeOptions.map((exchange) => (
-            <option key={exchange.id} value={exchange.id}>
-              {exchange.isProviderEnabled ? exchange.label : `${exchange.label} (준비 중)`}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label>
-        <span>시장</span>
-        <select
-          value={chartState.selectedMarketType}
-          onChange={(event) => handleMarketTypeChange(event.target.value as MarketType)}
-        >
-          {marketTypeOptions.map((marketType) => (
-            <option key={marketType.id} value={marketType.id}>
-              {marketType.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="symbol-search">
-        <span>심볼 검색</span>
-        <input
-          type="search"
-          value={symbolQuery}
-          onChange={(event) => setSymbolQuery(event.target.value)}
-          placeholder="BTC/USDT"
-        />
-      </label>
+      <div className="symbol-picker">
+        <span>심볼</span>
+        <button type="button" onClick={() => setIsSearchOpen(true)}>
+          <strong>{formatTradingViewLikeSymbol(chartState.selectedInstrument)}</strong>
+          <small>
+            {formatExchangeLabel(chartState.selectedExchange)} · {formatMarketLabel(chartState.selectedInstrument)}
+          </small>
+        </button>
+      </div>
 
       <label>
         <span>인터벌</span>
@@ -177,24 +109,12 @@ export function MarketSelector({ chartState, onSelectInstrument, onUpdateChartSt
         </p>
       ) : null}
 
-      <div className="instrument-results" aria-label="선택 가능한 종목">
-        {matchingInstruments.map((instrument) => (
-          <button
-            key={instrument.id}
-            type="button"
-            className={instrument.id === chartState.selectedInstrument.id ? "instrument-option selected" : "instrument-option"}
-            onClick={() => onSelectInstrument(instrument)}
-          >
-            <span>{instrument.displaySymbol}</span>
-            <small>{instrument.description}</small>
-          </button>
-        ))}
-        {isProviderEnabled && matchingInstruments.length === 0 ? <p>검색 결과가 없습니다.</p> : null}
-      </div>
-
       <div className="selected-instrument">
         <span>선택한 종목</span>
-        <strong>{chartState.selectedInstrument.displaySymbol}</strong>
+        <strong>
+          {formatTradingViewLikeSymbol(chartState.selectedInstrument)} · {formatExchangeLabel(chartState.selectedExchange)} ·{" "}
+          {formatMarketLabel(chartState.selectedInstrument)}
+        </strong>
       </div>
 
       <div className="capability-panel" aria-label="현재 종목 데이터 지원 범위">
@@ -226,6 +146,64 @@ export function MarketSelector({ chartState, onSelectInstrument, onUpdateChartSt
           </div>
         </dl>
       </div>
+
+      {isSearchOpen ? (
+        <div className="symbol-search-backdrop" role="presentation">
+          <section className="symbol-search-dialog" role="dialog" aria-modal="true" aria-labelledby="symbol-search-title">
+            <div className="symbol-search-header">
+              <h2 id="symbol-search-title">심볼 찾기</h2>
+              <button type="button" aria-label="닫기" onClick={() => setIsSearchOpen(false)}>
+                ×
+              </button>
+            </div>
+
+            <label className="symbol-search-input">
+              <span>검색어</span>
+              <input
+                autoFocus
+                type="search"
+                value={symbolQuery}
+                onChange={(event) => setSymbolQuery(event.target.value)}
+                placeholder="BTCUSDT, BTC/USDT, Binance, 선물"
+              />
+            </label>
+
+            <div className="symbol-search-filters" aria-label="시장 필터">
+              {marketFilters.map((filter) => (
+                <button
+                  key={filter.id}
+                  type="button"
+                  className={marketFilter === filter.id ? "active" : undefined}
+                  onClick={() => setMarketFilter(filter.id)}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="symbol-search-results" aria-label="심볼 검색 결과">
+              {matchingInstruments.map((instrument) => (
+                <button
+                  key={instrument.id}
+                  type="button"
+                  className={instrument.id === chartState.selectedInstrument.id ? "selected" : undefined}
+                  onClick={() => {
+                    onSelectInstrument(instrument);
+                    setIsSearchOpen(false);
+                  }}
+                >
+                  <strong>{formatTradingViewLikeSymbol(instrument)}</strong>
+                  <span>{instrument.description}</span>
+                  <small>
+                    {formatExchangeLabel(instrument.exchange)} · {formatMarketLabel(instrument)}
+                  </small>
+                </button>
+              ))}
+              {matchingInstruments.length === 0 ? <p>검색 결과가 없습니다.</p> : null}
+            </div>
+          </section>
+        </div>
+      ) : null}
     </section>
   );
 }

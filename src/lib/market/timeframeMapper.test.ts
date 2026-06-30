@@ -5,6 +5,7 @@ import {
   normalizeInternalInterval,
   toCcxtTimeframe,
   toExchangeTimeframe,
+  toIntervalSeconds,
   toSinceTimestamp
 } from "./timeframeMapper.ts";
 
@@ -35,6 +36,14 @@ describe("timeframeMapper", () => {
   it("거래소 native interval로 변환한다", () => {
     assert.equal(toExchangeTimeframe("binance", "spot", "1D"), "1d");
     assert.equal(toExchangeTimeframe("binance", "linear_perp", "60"), "1h");
+  });
+
+  it("내부 interval을 초 단위 길이로 변환한다", () => {
+    assert.equal(toIntervalSeconds("1"), 60);
+    assert.equal(toIntervalSeconds("60"), 3600);
+    assert.equal(toIntervalSeconds("240"), 14400);
+    assert.equal(toIntervalSeconds("1D"), 86400);
+    assert.equal(toIntervalSeconds("1W"), 604800);
   });
 
   it("초 단위 from 값을 CCXT since 밀리초로 변환한다", () => {

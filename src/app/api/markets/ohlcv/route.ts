@@ -6,6 +6,7 @@ import {
   marketDataRouter,
   providerNotImplementedMessage
 } from "../../../../lib/market/exchangeRegistry.ts";
+import { normalizeInternalInterval, toIntervalSeconds } from "../../../../lib/market/timeframeMapper.ts";
 import type { MarketType } from "../../../../lib/types/market.ts";
 
 type SupportedMarketType = Exclude<MarketType, "index" | "mark">;
@@ -34,6 +35,14 @@ const parseLimit = (value: string | null) => {
   return Math.max(1, Math.min(parsedLimit, maxLimit));
 };
 
+const resolveTimeRange = (searchParams: URLSearchParams, interval: string, limit: number) => {
+  const to = parseNumberParam(searchParams.get("to"), Math.floor(Date.now() / 1000));
+  const fromParam = searchParams.get("from");
+  const from = fromParam ? parseNumberParam(fromParam, 0) : Math.max(0, to - toIntervalSeconds(interval) * limit);
+
+  return { from, to };
+};
+
 export const GET = async (request: Request) => {
   const searchParams = new URL(request.url).searchParams;
   const instrumentId = searchParams.get("instrumentId");
@@ -60,13 +69,28 @@ export const GET = async (request: Request) => {
     return json({ error: providerNotImplementedMessage }, 400);
   }
 
+  const rawInterval = searchParams.get("interval") ?? "60";
+  let interval: string;
+
   try {
+    interval = normalizeInternalInterval(rawInterval);
+  } catch (error) {
+    return json(
+      { error: error instanceof Error ? error.message : "지원하지 않는 캔들 interval입니다." },
+      400
+    );
+  }
+
+  try {
+    const limit = parseLimit(searchParams.get("limit"));
+    const { from, to } = resolveTimeRange(searchParams, interval, limit);
+
     const candles = await marketDataRouter.fetchOHLCV({
       instrument,
-      interval: searchParams.get("interval") ?? "60",
-      from: parseNumberParam(searchParams.get("from"), 0),
-      to: parseNumberParam(searchParams.get("to"), Math.floor(Date.now() / 1000)),
-      limit: parseLimit(searchParams.get("limit"))
+      interval,
+      from,
+      to,
+      limit
     });
 
     return json(candles);

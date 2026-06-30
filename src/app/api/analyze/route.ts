@@ -19,6 +19,8 @@ type AnalyzeRequestBody = {
   lookback?: unknown;
 };
 
+export const runtime = "nodejs";
+
 type SupportedMarketType = Exclude<MarketType, "index" | "mark">;
 
 const defaultAnalysisLookback = 500;

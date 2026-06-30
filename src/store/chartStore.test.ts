@@ -21,7 +21,7 @@ describe("chartStore", () => {
     assert.equal(state.selectedInterval, "60");
     assert.equal(state.currentPrice, null);
     assert.equal(state.selectedDrawingId, null);
-    assert.deepEqual(state.selectedIndicators, []);
+    assert.deepEqual(state.selectedIndicators, ["volume", "rsi"]);
   });
 
   it("선택된 instrument와 interval을 갱신한다", () => {
@@ -123,6 +123,7 @@ describe("chartStore", () => {
     assert.equal(nextState.panels[0]?.selectedInterval, "240");
     assert.equal(nextState.panels[1]?.selectedInterval, "60");
     assert.equal(nextState.panels[1]?.selectedDrawingId, null);
+    assert.deepEqual(nextState.panels[1]?.selectedIndicators, ["volume", "rsi"]);
     assert.equal(nextState.panels[1]?.selectedInstrument.id, "bybit:linear_perp:BTC/USDT:USDT");
   });
 });

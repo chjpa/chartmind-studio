@@ -95,7 +95,7 @@ describe("chartContext", () => {
       inversePerp: false
     });
     assert.deepEqual(context.availableMarketInfo, {
-      instrumentIdentity: "BTC/USDT:USDT · Bybit · USDT 무기한 선물",
+      instrumentIdentity: "BTCUSDT.P · Bybit",
       base: "BTC",
       quote: "USDT",
       settle: "USDT",

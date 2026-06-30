@@ -38,6 +38,18 @@ const timeframeMap = new Map<InternalInterval, string>([
   ["1W", "1w"]
 ]);
 
+const intervalSecondsMap = new Map<InternalInterval, number>([
+  ["1", 60],
+  ["3", 180],
+  ["5", 300],
+  ["15", 900],
+  ["30", 1800],
+  ["60", 3600],
+  ["240", 14400],
+  ["1D", 86400],
+  ["1W", 604800]
+]);
+
 export const normalizeInternalInterval = (interval: string): InternalInterval => {
   const legacyInterval = legacyIntervalMap.get(interval);
 
@@ -64,6 +76,16 @@ export const toCcxtTimeframe = (interval: string) => {
 
 export const toExchangeTimeframe = (_exchange: ExchangeId, _marketType: MarketType, interval: string) =>
   toCcxtTimeframe(interval);
+
+export const toIntervalSeconds = (interval: string) => {
+  const seconds = intervalSecondsMap.get(normalizeInternalInterval(interval));
+
+  if (!seconds) {
+    throw new Error("지원하지 않는 캔들 interval입니다.");
+  }
+
+  return seconds;
+};
 
 export const toSinceTimestamp = (from: number) => {
   if (from > 9999999999) {

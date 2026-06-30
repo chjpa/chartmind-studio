@@ -261,12 +261,12 @@ export function PreferencesPanel({
           {testMessage ? <p className="llm-test-message">{testMessage}</p> : null}
         </section>
 
-        <section className="preferences-section" aria-labelledby="tradingview-library-title">
+        <section className="preferences-section" aria-labelledby="chart-engine-title">
           <div className="preferences-section-heading">
             <p className="eyebrow">차트</p>
-            <h3 id="tradingview-library-title">TradingView 라이브러리</h3>
+            <h3 id="chart-engine-title">차트 엔진</h3>
           </div>
-          <p>공식 접근 승인이 필요한 파일입니다. 승인받은 파일을 public/charting_library 경로에 넣어주세요.</p>
+          <p>현재 MVP는 승인 대기가 필요 없는 Lightweight Charts 기반으로 캔들 차트를 표시합니다.</p>
         </section>
 
         <section className="preferences-section" aria-labelledby="security-guidance-title">

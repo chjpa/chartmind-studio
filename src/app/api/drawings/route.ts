@@ -2,6 +2,8 @@ import { drawingRepository } from "../../../lib/drawings/drawingRepository.ts";
 import { findInstrument } from "../../../lib/market/exchangeRegistry.ts";
 import type { ChartDrawing } from "../../../lib/types/drawings.ts";
 
+export const runtime = "nodejs";
+
 const json = (body: unknown, status = 200) =>
   Response.json(body, {
     status

@@ -102,7 +102,8 @@ describe("PreferencesPanel", () => {
     assert.match(html, /설정/);
     assert.match(html, /AI 연결/);
     assert.match(html, /거래소 시세 연결/);
-    assert.match(html, /TradingView 라이브러리/);
+    assert.match(html, /차트 엔진/);
+    assert.match(html, /Lightweight Charts/);
     assert.match(html, /OpenAI/);
     assert.match(html, /Gemini/);
     assert.match(html, /Ollama/);

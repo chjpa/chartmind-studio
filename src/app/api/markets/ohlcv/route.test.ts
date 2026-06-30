@@ -17,6 +17,34 @@ const restoreFetch = () => {
 };
 
 describe("/api/markets/ohlcv", () => {
+  it("from이 없으면 현재 시각 기준 최신 캔들 구간을 요청한다", async () => {
+    let requestedUrl = "";
+    const originalNow = Date.now;
+    Date.now = () => 1710000000000;
+    globalThis.fetch = async (input) => {
+      requestedUrl = String(input);
+      return new Response(JSON.stringify([[1709996400000, "100", "110", "90", "105", "12.5"]]), {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      });
+    };
+
+    try {
+      const instrumentId = encodeURIComponent("binance:spot:BTC/USDT");
+      const response = await GET(
+        new Request(`http://localhost/api/markets/ohlcv?instrumentId=${instrumentId}&interval=60&limit=2`)
+      );
+
+      assert.equal(response.status, 200);
+      const requestedSearchParams = new URL(requestedUrl).searchParams;
+      assert.equal(requestedSearchParams.get("endTime"), "1710000000000");
+      assert.equal(requestedSearchParams.get("startTime"), "1709992800000");
+    } finally {
+      Date.now = originalNow;
+      restoreFetch();
+    }
+  });
+
   it("instrumentId로 candles를 반환한다", async () => {
     mockBinanceFetch();
     const instrumentId = encodeURIComponent("binance:spot:BTC/USDT");
@@ -81,5 +109,16 @@ describe("/api/markets/ohlcv", () => {
 
     assert.equal(response.status, 400);
     assert.equal(body.error, "instrumentId가 필요합니다.");
+  });
+
+  it("지원하지 않는 interval을 한국어 400 오류로 거절한다", async () => {
+    const instrumentId = encodeURIComponent("binance:spot:BTC/USDT");
+    const response = await GET(
+      new Request(`http://localhost/api/markets/ohlcv?instrumentId=${instrumentId}&interval=2`)
+    );
+    const body = await response.json();
+
+    assert.equal(response.status, 400);
+    assert.equal(body.error, "지원하지 않는 캔들 interval입니다.");
   });
 });

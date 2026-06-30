@@ -2,11 +2,11 @@
 
 > **작업자 필수 지침:** 이 파일의 `공통 작업 지시문`을 모든 작업 시작 전에 가장 먼저 읽는다. 구현 단계에서는 `superpowers:subagent-driven-development` 또는 `superpowers:executing-plans`를 사용해 마일스톤 단위로 진행한다. 구현은 한 번에 크게 진행하지 않고, 각 마일스톤마다 테스트와 리뷰를 거친다.
 
-**목표:** Next.js + TypeScript 기반으로 TradingView Advanced Charts를 표시하고, 여러 거래소의 공개 market data provider를 선택적으로 연결해 현물과 선물/무기한 선물 암호화폐 실시간 차트, 사용자 드로잉 인식과 저장, 결정론적 기술 분석, AI 채팅 분석, AI 제안 차트 액션 표시를 제공하는 MVP를 만든다.
+**목표:** Next.js + TypeScript 기반으로 Lightweight Charts를 표시하고, 여러 거래소의 공개 market data provider를 선택적으로 연결해 현물과 선물/무기한 선물 암호화폐 실시간 차트, 사용자 드로잉 인식과 저장, 결정론적 기술 분석, AI 채팅 분석, AI 제안 차트 액션 표시를 제공하는 MVP를 만든다.
 
-**아키텍처:** Next.js App Router가 UI, 서버 API 라우트, TradingView 커스텀 Datafeed, AI 분석 API를 담당한다. 시장 데이터는 `exchange`, `marketType`, `instrumentId`를 공통 모델로 정규화하고, 거래소별 provider가 REST/WebSocket API 차이를 흡수한다. OHLCV/실시간 가격/드로잉 객체/분석 엔진 결과를 구조화 데이터로 합쳐 AI에 전달하며, AI는 숫자를 임의 생성하지 않고 기술적 분석 엔진과 시나리오 엔진이 계산한 진입가, 손절가, 익절가 후보를 설명하고 선택 가능한 차트 액션으로 반환한다.
+**아키텍처:** Next.js App Router가 UI, 서버 API 라우트, Lightweight Charts 렌더링, AI 분석 API를 담당한다. 시장 데이터는 `exchange`, `marketType`, `instrumentId`를 공통 모델로 정규화하고, 거래소별 provider가 REST/WebSocket API 차이를 흡수한다. OHLCV/실시간 가격/드로잉 객체/분석 엔진 결과를 구조화 데이터로 합쳐 AI에 전달하며, AI는 숫자를 임의 생성하지 않고 기술적 분석 엔진과 시나리오 엔진이 계산한 진입가, 손절가, 익절가 후보를 설명하고 선택 가능한 차트 액션으로 반환한다.
 
-**기술 스택:** Next.js, React, TypeScript, TradingView Advanced Charts / Charting Library, 거래소별 public market data API provider, Zod, Vitest, React Testing Library, Playwright, localStorage.
+**기술 스택:** Next.js, React, TypeScript, Lightweight Charts, 거래소별 public market data API provider, Zod, Vitest, React Testing Library, Playwright, localStorage.
 
 ---
 
@@ -19,9 +19,9 @@
 - 작업 전에는 현재 레포 구조를 확인하고, 작은 마일스톤 단위로 계획 또는 구현을 진행한다.
 - Superpowers Skills를 사용할 수 있으면 사용 가능한 스킬을 먼저 확인하고, 계획, 구현, 테스트, 코드 리뷰에 적절히 활용한다.
 - 큰 기능을 한 번에 구현하지 않는다. 작고 검토 가능한 단위로 진행한다.
-- TradingView 라이브러리 파일은 공개 저장소에 올리지 않는다.
-- TradingView Charting Library는 TradingView.com의 market data를 자동으로 제공하지 않는다. TradingView에서 보는 거래소/심볼처럼 선택 UX를 만들되, 실제 데이터는 우리가 구현한 거래소별 public API provider 또는 합법적으로 연결한 data vendor에서 가져온다.
-- TradingView가 표시하는 거래소 코드와 유사한 ticker 형식을 사용한다. 예: `BINANCE:SPOT:BTCUSDT`, `OKX:PERP:BTCUSDT`, `COINBASE:SPOT:BTCUSD`.
+- MVP 차트 엔진은 승인 대기가 필요 없는 Lightweight Charts를 사용한다.
+- TradingView Advanced Charts / Charting Library는 승인과 비공개 파일 관리가 필요하므로 MVP 필수 경로에서 제외한다. 추후 필요하면 별도 adapter로 검토한다.
+- 거래소 코드와 시장 유형을 포함한 ticker 형식을 사용한다. 예: `BINANCE:SPOT:BTCUSDT`, `OKX:PERP:BTCUSDT`, `COINBASE:SPOT:BTCUSD`.
 - ticker나 거래소 원본 `symbol`만으로 차트를 식별하지 않는다. 앱 내부의 고유 기준은 항상 `instrumentId`다.
 - MVP는 여러 거래소를 선택할 수 있는 구조를 먼저 만들고, 실제 provider는 `ProviderRegistry`에 순차적으로 추가한다.
 - 현물과 선물/무기한 선물은 `marketType`으로 구분한다. 예: `spot`, `linear_perp`, `inverse_perp`, `dated_future`, `index`, `mark`.
@@ -34,13 +34,13 @@
 ## 현재 레포 구조
 
 - 경로: `/Users/chjmd/Documents/New project`
-- 현재 상태: Next.js App Router + TypeScript 기본 앱, TradingView datafeed 골격, market data router, provider registry, drawing 저장소, AI chartContext, chartActions, 단위 테스트가 준비되어 있다.
+- 현재 상태: Next.js App Router + TypeScript 기본 앱, Lightweight Charts 캔들 차트, market data router, provider registry, drawing 저장소, AI chartContext, chartActions, 단위 테스트가 준비되어 있다.
 - 주요 경로:
   - `src/app`: App Router 화면과 API routes
-  - `src/components`: 차트 워크스페이스, TradingView wrapper, MarketSelector, AI 패널
+  - `src/components`: 차트 워크스페이스, Lightweight Charts wrapper, MarketSelector, AI 패널
   - `src/lib/types`: `Instrument`, `Candle`, `ChartDrawing`, `AnalysisResult`, AI payload 타입
   - `src/lib/market`: `MarketDataProvider`, `MarketDataRouter`, `ExchangeRegistry`, `ProviderRegistry`, capability, timeframe, streaming 구조
-  - `src/lib/tradingview`: TradingView datafeed와 ticker/instrument 매핑
+  - `src/lib/tradingview`: 기존 ticker 규칙과 instrument 매핑. 이름은 이전 구조와 테스트 호환을 위해 유지한다.
   - `src/lib/drawings`: drawing bridge, repository, engine drawing 변환
   - `src/lib/ai`: chartContext와 AI 시스템 프롬프트
   - `src/lib/chartActions`: AI chart action 적용 스코프와 drawing 변환
@@ -50,8 +50,7 @@
 ## 공식 문서 기준
 
 - 확인일: 2026-05-11
-- TradingView Datafeed API: https://www.tradingview.com/charting-library-docs/latest/connecting_data/Datafeed-API/
-- TradingView 저장 및 불러오기: https://www.tradingview.com/charting-library-docs/latest/saving_loading/
+- Lightweight Charts: https://tradingview.github.io/lightweight-charts/
 - Binance Spot kline REST provider 참고 문서: https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints
 - Binance Spot kline WebSocket provider 참고 문서: https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams
 - Binance USDⓈ-M Futures kline REST provider 참고 문서: https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Kline-Candlestick-Data
@@ -67,7 +66,7 @@
 
 - 첫 실제 과거 캔들 adapter로 Binance REST provider를 구현했다.
 - 지원 범위는 Binance 현물 `spot`과 Binance USDT 무기한 선물 `linear_perp`의 historical OHLCV다.
-- Binance provider 내부에서 현물 endpoint와 선물 endpoint를 분기하며, `MarketDataRouter`와 TradingView datafeed는 여전히 공통 `MarketDataProvider` interface만 호출한다.
+- Binance provider 내부에서 현물 endpoint와 선물 endpoint를 분기하며, 차트 컴포넌트와 분석 API는 여전히 공통 `MarketDataProvider` interface를 거친 `/api/markets/ohlcv`만 호출한다.
 - Bybit, OKX, Upbit은 instrument 선택과 registry 구조는 유지하되, 실제 historical OHLCV adapter는 이후 마일스톤에서 추가한다.
 
 ## 다음 보강 마일스톤: 보안, 브랜딩, AI/API 연결
@@ -79,14 +78,14 @@
 - 거래소 시세 연결 상태를 설정 패널에서 확인할 수 있게 한다.
 - Binance는 실제 historical OHLCV provider 연결 상태로 표시하고, static provider 또는 미구현 provider는 준비 중 상태를 명확히 구분한다.
 - API/AI 연결 설정은 첫 화면에 두지 않고 `설정` 패널에서 관리한다.
-- TradingView Charting Library 원본은 라이선스가 필요한 파일이므로 프로젝트에서 다운로드하거나 커밋하지 않고, 승인받은 파일을 `public/charting_library`에 배치하도록 안내한다.
+- 차트 설정은 승인 파일 배치 안내가 아니라 Lightweight Charts 기반 차트 엔진 상태를 설명한다.
 
 ## 제품 목표
 
 - Binance, Bybit, OKX, Upbit, Coinbase 등 주요 거래소를 선택할 수 있는 개인용 차트 분석 워크스페이스를 만든다.
 - 거래소별 현물과 선물/무기한 선물 상품을 선택할 수 있게 한다.
 - MVP 데모는 Binance 현물 BTC/USDT에서 시작해 Bybit 선물 BTC/USDT로 전환하는 흐름을 사용한다. 이 데모는 특정 거래소 전용 구조가 아니라 `ExchangeRegistry`와 `ProviderRegistry`가 여러 거래소/시장 유형을 분리하는지 검증하기 위한 대표 시나리오다.
-- TradingView Advanced Charts / Charting Library 위에 거래소별 public API 기반 실시간 캔들 차트를 표시한다.
+- Lightweight Charts 위에 거래소별 public API 기반 실시간 캔들 차트를 표시한다.
 - 사용자가 차트에 그린 추세선과 주요 도형을 구조화 데이터로 인식한다.
 - 사용자는 1분할, 2분할, 4분할 멀티 차트를 사용할 수 있다.
 - 같은 `instrumentId`를 보는 차트끼리는 인터벌, 지표, 작도 상태를 동기화하고, 서로 다른 `instrumentId`를 보는 차트는 독립적으로 동작한다.
@@ -170,7 +169,7 @@
 ### 클라이언트 영역
 
 - `WorkspaceShell`은 차트, 툴바, 드로잉 목록, AI 채팅 패널을 배치한다.
-- `TradingViewChart`는 TradingView 위젯을 마운트하고 커스텀 Datafeed를 연결한다.
+- `LightweightChart`는 `/api/markets/ohlcv`에서 받은 정규화 캔들을 Lightweight Charts candlestick series로 렌더링한다.
 - `DrawingPanel`은 사용자가 그린 도형과 AI/엔진 도형 목록을 보여준다.
 - `ChatPanel`은 현재 차트 상태와 선택된 도형을 AI 분석 API로 보낸다.
 - `ChartActionReview`는 AI가 제안한 차트 액션을 사용자가 검토하고 적용하도록 한다.
@@ -186,18 +185,18 @@
 
 ### 도메인 영역
 
-- `market-data`는 거래소 provider registry, 상품 카탈로그, TradingView Datafeed, WebSocket 실시간 구독을 담당한다.
-- `drawings`는 TradingView 도형 snapshot, 선택 상태, 소유권, 저장을 담당한다.
+- `market-data`는 거래소 provider registry, 상품 카탈로그, OHLCV API, WebSocket 실시간 구독을 담당한다.
+- `drawings`는 차트 도형 snapshot, 선택 상태, 소유권, 저장을 담당한다.
 - `analysis`는 지표, 지지/저항, 추세선, 리스크 레벨을 계산한다.
 - `scenario`는 롱, 숏, 관망 시나리오 후보와 진입가, 손절가, 익절가 후보를 계산한다.
-- `chart-actions`는 구조화된 차트 액션을 TradingView 도형으로 변환해 실행한다.
+- `chart-actions`는 구조화된 차트 액션을 차트 도형으로 변환해 실행한다.
 
 ## 데이터 흐름
 
 1. 사용자가 거래소, 마켓 타입, 상품, 인터벌을 선택한다.
-2. TradingView Datafeed의 `getBars`가 `/api/markets/ohlcv`를 호출한다.
+2. `LightweightChart`가 `/api/markets/ohlcv`를 호출한다.
 3. API route는 `MarketDataRouter`를 통해 선택된 instrument의 provider를 호출하고 OHLCV bar로 정규화한다.
-4. TradingView Datafeed의 `subscribeBars`는 `streamingRouter`를 호출한다.
+4. 실시간 갱신 단계에서는 `streamingRouter` 또는 polling fallback이 최신 candle을 갱신한다.
 5. `streamingRouter`는 native WebSocket provider가 있으면 사용하고, 없으면 polling fallback으로 최신 candle만 갱신한다.
 6. 최근 OHLCV 데이터는 `analysisEngine`과 `scenarioEngine`의 입력으로 저장된다.
 7. 드로잉 데이터, 분석 결과, 시나리오 후보가 `chartStateSnapshot`으로 합쳐진다.
@@ -206,16 +205,15 @@
 ## 차트 흐름
 
 1. 앱은 `defaultInstrument`를 기준으로 첫 차트를 연다. 현재 기본 instrument는 Binance 현물 BTC/USDT 1시간봉이지만, 내부 상태는 `instrumentId`, `exchange`, `marketType`, `tradingViewTicker`, `interval`을 함께 가진다.
-2. TradingView 라이선스 번들이 없으면 한국어 안내 상태를 표시한다.
-3. 라이선스 번들이 있으면 `TradingView.widget`을 생성한다.
-4. 커스텀 Datafeed가 거래소 provider의 OHLCV 데이터를 TradingView bar 형태로 공급한다.
-5. 사용자가 거래소, 마켓 타입, 상품 또는 인터벌을 바꾸면 TradingView 심볼과 Datafeed 구독을 함께 갱신한다.
-6. 구독 해제와 신규 구독을 명확히 분리해 TradingView time violation을 방지한다.
+2. `LightweightChart`는 선택된 `instrumentId + interval`로 `/api/markets/ohlcv`를 호출한다.
+3. 응답으로 받은 `Candle[]`은 시간 오름차순으로 정렬하고 candlestick series 데이터로 변환한다.
+4. 사용자가 거래소, 마켓 타입, 상품 또는 인터벌을 바꾸면 해당 차트 패널의 캔들 데이터를 다시 불러온다.
+5. 같은 `instrumentId`를 보는 멀티 차트는 인터벌, 지표, 작도 상태를 동기화하고, 다른 `instrumentId`는 독립적으로 유지한다.
 
 ## 드로잉 흐름
 
-1. 사용자가 TradingView 차트 위에 추세선 또는 도형을 그린다.
-2. 앱은 TradingView 저장/불러오기 API, drawing event, autosave snapshot 중 가능한 방식을 사용해 도형 변화를 감지한다.
+1. 사용자가 차트 위에 추세선 또는 도형을 그린다.
+2. 앱은 자체 drawing layer와 chart action layer를 통해 도형 변화를 감지한다.
 3. 도형은 `ChartDrawing` 구조로 정규화한다.
 4. MVP에서 우선 인식할 도형은 추세선이다.
 5. 각 도형은 `source`를 가진다.
@@ -236,7 +234,7 @@
 6. AI는 계산된 후보를 설명하고 비교하며, 적용 가능한 chart action을 구조화 JSON으로 반환한다.
 7. 앱은 AI 응답을 다시 Zod로 검증한다.
 8. 사용자는 제안된 액션을 검토한 뒤 적용하거나 삭제한다.
-9. 적용된 라인은 TradingView 도형으로 표시되고 저장된다.
+9. 적용된 라인은 차트 도형으로 표시되고 저장된다.
 
 ## 구조화 데이터 모델 초안
 
@@ -304,8 +302,8 @@ type AiChartAnalysisResponse = {
 ## 마일스톤 목록
 
 1. 프로젝트 스캐폴드와 품질 기준
-2. TradingView 라이브러리 로더와 기본 차트 화면
-3. 다중 거래소 Datafeed와 실시간 캔들
+2. Lightweight Charts 기본 차트 화면
+3. 다중 거래소 OHLCV API와 실시간 캔들
 4. 워크스페이스 UI와 거래소/마켓/상품/인터벌 상태
 5. 사용자 드로잉 인식과 선택
 6. 드로잉 저장과 소유권 우선순위
@@ -370,56 +368,51 @@ npm run test:e2e
 - 패키지 설치에는 네트워크 접근이 필요하다.
 - Next.js와 React 버전은 구현 시점의 안정 조합을 사용한다.
 
-## 마일스톤 2: TradingView 라이브러리 로더와 기본 차트 화면
+## 마일스톤 2: Lightweight Charts 기본 차트 화면
 
 ### 1. 목표
 
-TradingView Advanced Charts 라이선스 번들을 안전하게 로드하고, 번들이 없을 때도 앱이 깨지지 않도록 안내 화면을 제공한다.
+승인 대기가 필요 없는 Lightweight Charts를 사용해 기본 캔들 차트를 표시한다.
 
 ### 2. 생성 또는 수정할 파일
 
-- 생성: `/Users/chjmd/Documents/New project/public/charting_library/.gitkeep`
-- 생성: `/Users/chjmd/Documents/New project/src/features/tradingview/charting-library.d.ts`
-- 생성: `/Users/chjmd/Documents/New project/src/features/tradingview/tradingViewLoader.ts`
-- 생성: `/Users/chjmd/Documents/New project/src/features/tradingview/TradingViewChart.tsx`
-- 생성: `/Users/chjmd/Documents/New project/src/features/tradingview/TradingViewUnavailable.tsx`
+- 생성: `/Users/chjmd/Documents/New project/src/components/LightweightChart.tsx`
+- 생성: `/Users/chjmd/Documents/New project/src/lib/lightweight/ohlcvClient.ts`
+- 생성: `/Users/chjmd/Documents/New project/src/lib/lightweight/ohlcvClient.test.ts`
 - 수정: `/Users/chjmd/Documents/New project/src/app/page.tsx`
-- 테스트: `/Users/chjmd/Documents/New project/src/features/tradingview/tradingViewLoader.test.ts`
-- 테스트: `/Users/chjmd/Documents/New project/e2e/tradingview-missing-library.spec.ts`
+- 수정: `/Users/chjmd/Documents/New project/src/components/ChartWorkspace.tsx`
 
 ### 3. 구현 내용
 
-- TradingView 접근은 클라이언트 컴포넌트에서만 수행한다.
-- `/charting_library/charting_library.standalone.js`를 우선 로드하고, 없으면 `/charting_library/charting_library.js`를 확인한다.
-- 기본 차트 설정은 `defaultInstrument.tradingViewTicker`와 `selectedInterval: "60"`으로 시작한다.
-- `library_path`는 `/charting_library/`로 설정한다.
+- Lightweight Charts 접근은 클라이언트 컴포넌트에서만 수행한다.
+- 기본 차트 설정은 `defaultInstrument.id`와 `selectedInterval: "60"`으로 시작한다.
+- 캔들 데이터는 `/api/markets/ohlcv`에서 가져온다.
 - 실제 주문, 브로커 연결, 계좌 관련 기능은 비활성화한다.
-- 라이브러리가 없으면 `TradingView 라이브러리 파일을 찾을 수 없습니다` 안내를 표시한다.
+- 데이터가 없거나 오류가 발생하면 한국어 안내를 표시한다.
 
 ### 4. 완료 기준
 
-- 라이브러리 파일이 없어도 앱이 런타임 오류 없이 동작한다.
-- 라이선스 번들을 넣으면 `defaultInstrument` 기준 1시간봉 차트 컨테이너가 마운트된다.
+- 별도 승인 파일 없이 `defaultInstrument` 기준 1시간봉 캔들 차트가 마운트된다.
+- 캔들 API 실패 시 앱 전체가 깨지지 않고 차트 영역에 오류를 표시한다.
 - 서버 렌더링 단계에서 `window`를 참조하지 않는다.
 
 ### 5. 테스트 방법
 
 ```bash
-npm run test -- tradingViewLoader
-npm run test:e2e -- tradingview-missing-library
+npm run test -- ohlcvClient
 npm run build
 ```
 
 ### 6. 위험 요소 또는 가정
 
-- TradingView 배포본 파일명은 라이선스 번들에 따라 다를 수 있다.
-- TradingView 라이브러리 파일은 공개 저장소에 커밋하지 않는다.
+- Lightweight Charts API 변경 시 `LightweightChart` wrapper에서만 대응한다.
+- 자체 drawing layer는 별도 마일스톤에서 구현한다.
 
-## 마일스톤 3: 다중 거래소 Datafeed와 실시간 캔들
+## 마일스톤 3: 다중 거래소 OHLCV API와 실시간 캔들
 
 ### 1. 목표
 
-TradingView Datafeed API를 구현하고, 거래소별 public market data provider를 `MarketDataProvider` interface 뒤에 숨겨 현물과 선물/무기한 선물 상품의 과거 캔들과 실시간 캔들을 제공한다.
+거래소별 public market data provider를 `MarketDataProvider` interface 뒤에 숨겨 현물과 선물/무기한 선물 상품의 과거 캔들과 실시간 캔들을 제공한다.
 
 ### 2. 생성 또는 수정할 파일
 
@@ -456,7 +449,7 @@ TradingView Datafeed API를 구현하고, 거래소별 public market data provid
   - `marketType`: `spot`, `linear_perp`, `inverse_perp`, `dated_future`, `index`, `mark`
   - `instrumentId`: `{exchange}:{marketType}:{base}/{quote}:{settle?}` 형식의 내부 고유 상품 ID
   - `displaySymbol`: UI 표시용 심볼
-  - `tradingViewTicker`: TradingView Datafeed용 ticker
+  - `tradingViewTicker`: 거래소와 시장 유형을 포함한 차트 ticker. 필드명은 이전 구조와 테스트 호환을 위해 유지한다.
 - 상품 카탈로그는 `Instrument[]`로 관리한다. BTC/USDT, ETH/USDT, BTC/KRW 같은 상품은 초기 검증용 instrument일 뿐이며, 지원 범위는 provider capability와 registry 설정으로 확장한다.
 - 같은 표시 심볼이라도 거래소와 시장 유형이 다르면 별도 instrument다.
 - `tradingViewTicker`는 거래소와 마켓 타입을 구분할 수 있게 만든다.
@@ -466,18 +459,17 @@ TradingView Datafeed API를 구현하고, 거래소별 public market data provid
   - `OKX:PERP:BTCUSDT`
   - `COINBASE:SPOT:BTCUSD`
 - 지원 인터벌은 provider capability로 관리한다. 현재 내부 interval은 `1`, `3`, `5`, `15`, `30`, `60`, `240`, `1D`, `1W`다.
-- TradingView resolution과 거래소별 interval은 provider 또는 timeframe mapper 내부에서 매핑한다.
+- 차트 interval과 거래소별 interval은 provider 또는 timeframe mapper 내부에서 매핑한다.
   - `1` -> `1m`
   - `5` -> `5m`
   - `15` -> `15m`
   - `60` -> `1h`
   - `240` -> `4h`
   - `1D` -> `1d`
-- Datafeed 메서드 `onReady`, `searchSymbols`, `resolveSymbol`, `getBars`, `subscribeBars`, `unsubscribeBars`를 구현한다.
-- `searchSymbols`는 거래소, 마켓 타입, 상품명으로 검색한다.
-- `resolveSymbol`은 TradingView ticker를 내부 `instrumentId`로 복원하고, `Instrument` metadata로 `LibrarySymbolInfo`를 구성한다.
-- `getBars`는 `/api/markets/ohlcv`를 통해 provider registry에서 선택된 거래소의 REST kline API를 호출한다.
-- `subscribeBars`는 `streamingRouter`를 호출한다. native WebSocket provider가 없으면 polling fallback을 사용한다.
+- 상품 검색은 거래소, 마켓 타입, 상품명으로 수행한다.
+- 차트 ticker는 내부 `instrumentId`로 복원할 수 있어야 한다.
+- 캔들 조회는 `/api/markets/ohlcv`를 통해 provider registry에서 선택된 거래소의 REST kline API를 호출한다.
+- 실시간 갱신은 `streamingRouter`를 호출한다. native WebSocket provider가 없으면 polling fallback을 사용한다.
 - 오래된 구독이 새 차트에 bar를 보내지 않도록 subscriber UID별로 구독을 관리한다.
 - UI와 AI context에는 provider capability를 표시한다.
 
@@ -507,7 +499,7 @@ npm run dev
 ### 6. 위험 요소 또는 가정
 
 - 거래소별 REST/WebSocket 형식, 심볼 표기, 마켓 타입 명칭, 요청 제한이 서로 다르다.
-- TradingView Charting Library는 market data를 제공하지 않으므로 우리가 구현한 provider 범위 밖의 거래소는 표시할 수 없다.
+- 우리가 구현한 provider 범위 밖의 거래소는 실제 캔들을 표시할 수 없다.
 - 각 거래소 public API 요청 제한을 고려해야 한다.
 - WebSocket 연결이 끊길 수 있으므로 재연결 상태를 UI에 표시해야 한다.
 - 계정 연결이 필요한 비공개 선물 데이터는 MVP에서 제외한다.
@@ -612,8 +604,8 @@ npm run dev
 
 ### 6. 위험 요소 또는 가정
 
-- TradingView 도형 이벤트 API는 라이선스 빌드와 기능 세트에 따라 다를 수 있다.
-- 도형 좌표 추출이 제한되면 저장 snapshot에서 추세선 payload를 정규화해야 한다.
+- Lightweight Charts는 고급 drawing 도구를 기본 제공하지 않으므로 자체 drawing layer를 구현해야 한다.
+- 도형 좌표 추출과 수정 UX는 별도 drawing layer에서 정규화해야 한다.
 
 ## 마일스톤 6: 드로잉 저장과 소유권 우선순위
 
@@ -623,23 +615,24 @@ npm run dev
 
 ### 2. 생성 또는 수정할 파일
 
-- 생성: `/Users/chjmd/Documents/New project/src/features/drawings/drawingRepository.ts`
-- 생성: `/Users/chjmd/Documents/New project/src/features/drawings/drawingOwnership.ts`
-- 생성: `/Users/chjmd/Documents/New project/src/features/drawings/useDrawingPersistence.ts`
-- 생성: `/Users/chjmd/Documents/New project/src/features/persistence/localStorageRepository.ts`
-- 수정: `/Users/chjmd/Documents/New project/src/features/drawings/drawingTypes.ts`
-- 수정: `/Users/chjmd/Documents/New project/src/features/tradingview/TradingViewChart.tsx`
-- 테스트: `/Users/chjmd/Documents/New project/src/features/drawings/drawingRepository.test.ts`
-- 테스트: `/Users/chjmd/Documents/New project/src/features/drawings/drawingOwnership.test.ts`
-- 테스트: `/Users/chjmd/Documents/New project/src/features/persistence/localStorageRepository.test.ts`
+- 수정: `/Users/chjmd/Documents/New project/src/lib/drawings/drawingRepository.ts`
+- 수정: `/Users/chjmd/Documents/New project/src/lib/lightweight/drawingPersistence.ts`
+- 수정: `/Users/chjmd/Documents/New project/src/components/LightweightChart.tsx`
+- 수정: `/Users/chjmd/Documents/New project/src/app/api/drawings/route.ts`
+- 수정: `/Users/chjmd/Documents/New project/src/app/api/analyze/route.ts`
+- 테스트: `/Users/chjmd/Documents/New project/src/lib/drawings/drawingRepository.test.ts`
+- 테스트: `/Users/chjmd/Documents/New project/src/lib/drawings/fileDrawingRepository.test.ts`
+- 테스트: `/Users/chjmd/Documents/New project/src/lib/lightweight/drawingPersistence.test.ts`
 
 ### 3. 구현 내용
 
-- localStorage 키는 `trading-workspace:drawings:v1:{exchange}:{marketType}:{instrumentId}:{interval}` 형식으로 사용한다.
+- 작도 저장소는 `DrawingRepository` 인터페이스 뒤에 둔다.
+- 로컬 MVP에서는 서버 파일 저장소 `data/drawings.json`을 사용하고, 테스트에서는 메모리 저장소를 사용한다.
+- `/api/drawings`는 `instrumentId + interval` 기준으로 작도를 조회, 저장, 삭제한다.
 - 도형 `source`는 `user`, `engine`, `engine_modified_by_user`, `ai` 중 하나다.
 - 사용자가 `engine` 도형을 수정하면 `source`를 `engine_modified_by_user`로 바꾸고, 이후 재분석에서도 같은 `instrumentId + interval` 안에서 보존한다.
 - 엔진과 AI는 사용자가 만든 도형과 사용자가 수정한 자동 도형을 덮어쓸 수 없다.
-- 손상된 localStorage 데이터는 앱을 크래시시키지 않고 한국어 오류 상태로 처리한다.
+- 파일 저장소는 향후 SQLite 같은 DB 저장소로 바꿀 수 있게 API와 UI 바깥에 격리한다.
 
 ### 4. 완료 기준
 
@@ -655,6 +648,13 @@ npm run test -- drawingRepository drawingOwnership localStorageRepository
 npm run typecheck
 ```
 
+현재 코드 기준:
+
+```bash
+node --test src/lib/drawings/drawingRepository.test.ts src/lib/drawings/fileDrawingRepository.test.ts
+node --test src/lib/lightweight/drawingPersistence.test.ts
+```
+
 수동 확인:
 
 ```bash
@@ -665,8 +665,8 @@ AI 라인 또는 테스트용 자동 라인을 수정한 뒤 새로고침해 수
 
 ### 6. 위험 요소 또는 가정
 
-- localStorage는 MVP용 저장소이며, 장기적으로 서버 저장소가 필요할 수 있다.
-- TradingView 내부 도형 ID가 매번 달라질 수 있으므로 별도 stable ID 매핑이 필요하다.
+- JSON 파일 저장소는 로컬 MVP용이며, 여러 사용자가 동시에 쓰는 운영 환경에서는 SQLite 또는 서버 DB가 필요하다.
+- Lightweight Charts 자체 drawing layer의 도형 ID가 매번 달라질 수 있으므로 별도 stable ID 매핑이 필요하다.
 
 ## 마일스톤 7: 기술적 분석 엔진
 
@@ -802,7 +802,7 @@ npm run typecheck
 
 ### 6. 위험 요소 또는 가정
 
-- TradingView 위젯 준비 전에는 visible range가 없을 수 있으므로 null을 허용한다.
+- 차트 렌더링 전에는 visible range가 없을 수 있으므로 null을 허용한다.
 
 ## 마일스톤 10: AI 채팅 API와 구조화 JSON
 
@@ -869,7 +869,7 @@ AI 패널에서 `선택한 추세선을 기준으로 시나리오를 분석해�
 
 ### 1. 목표
 
-AI가 제안한 진입가, 손절가, 익절가 액션을 사용자가 검토한 뒤 TradingView 차트 위에 라인으로 표시한다.
+AI가 제안한 진입가, 손절가, 익절가 액션을 사용자가 검토한 뒤 차트 위에 라인으로 표시한다.
 
 ### 2. 생성 또는 수정할 파일
 
@@ -879,7 +879,7 @@ AI가 제안한 진입가, 손절가, 익절가 액션을 사용자가 검토한
 - 생성: `/Users/chjmd/Documents/New project/src/features/chat/ChartActionReview.tsx`
 - 수정: `/Users/chjmd/Documents/New project/src/features/chat/ChatPanel.tsx`
 - 수정: `/Users/chjmd/Documents/New project/src/features/drawings/drawingOwnership.ts`
-- 수정: `/Users/chjmd/Documents/New project/src/features/tradingview/TradingViewChart.tsx`
+- 수정: `/Users/chjmd/Documents/New project/src/components/LightweightChart.tsx`
 - 테스트: `/Users/chjmd/Documents/New project/src/features/chart-actions/chartActionExecutor.test.ts`
 - 테스트: `/Users/chjmd/Documents/New project/src/features/chat/ChartActionReview.test.tsx`
 - 테스트: `/Users/chjmd/Documents/New project/e2e/ai-action-review.spec.ts`
@@ -925,14 +925,14 @@ MVP 데모 흐름을 끝까지 검증하고, 한국어 README와 테스트 문�
 - 생성: `/Users/chjmd/Documents/New project/README.md`
 - 생성: `/Users/chjmd/Documents/New project/.env.example`
 - 생성: `/Users/chjmd/Documents/New project/docs/architecture.md`
-- 생성: `/Users/chjmd/Documents/New project/docs/tradingview-library-setup.md`
+- 생성: `/Users/chjmd/Documents/New project/docs/chart-engine.md`
 - 생성: `/Users/chjmd/Documents/New project/docs/mvp-demo-test-plan.md`
 - 수정: `/Users/chjmd/Documents/New project/PLANS.md`
 - 테스트: `/Users/chjmd/Documents/New project/e2e/full-mvp-demo.spec.ts`
 
 ### 3. 구현 내용
 
-- README는 설치, 실행, 테스트, TradingView 라이브러리 배치, 거래소별 public market data provider 범위, 샘플 응답/OpenAI/Gemini/로컬 AI 연결 모드, MVP 제외 범위를 한국어로 설명한다.
+- README는 설치, 실행, 테스트, Lightweight Charts 기반 차트 엔진, 거래소별 public market data provider 범위, 샘플 응답/OpenAI/Gemini/로컬 AI 연결 모드, MVP 제외 범위를 한국어로 설명한다.
 - `docs/architecture.md`는 데이터 흐름, 차트 흐름, 드로잉 흐름, AI 분석 흐름을 설명한다.
 - `docs/mvp-demo-test-plan.md`는 10개 MVP 데모 목표를 수동 검증 체크리스트로 작성한다.
 - 전체 E2E는 샘플 AI 응답을 사용한다.
@@ -960,24 +960,24 @@ npm run test:e2e
 
 ### 6. 위험 요소 또는 가정
 
-- TradingView 실제 렌더링과 도형 조작은 라이선스 번들이 있어야 완전 검증할 수 있다.
+- Lightweight Charts 위의 자체 drawing layer는 브라우저 상호작용 테스트가 필요하다.
 - 거래소별 실시간 WebSocket 검증은 네트워크 상태와 각 거래소 API 상태에 영향을 받는다.
 - AI OpenAI 모드는 API 키와 현재 공식 API 사용법 확인이 필요하다.
 
 ## 현재 가장 먼저 해야 할 작업
 
-다음 Codex 세션은 마일스톤 3의 provider 확장을 이어간다.
+다음 Codex 세션은 Lightweight Charts 전환 후 마일스톤 3의 provider 확장을 이어간다.
 
 1. `src/lib/market/providers/bybitRestProvider.ts`와 테스트를 추가한다.
 2. Bybit `spot`, `linear_perp` historical OHLCV를 `MarketDataProvider` interface로 정규화한다.
-3. `ProviderRegistry`에 Bybit REST provider를 등록하되, TradingView datafeed와 `/api/markets/ohlcv`는 계속 `MarketDataRouter`만 호출하게 유지한다.
+3. `ProviderRegistry`에 Bybit REST provider를 등록하되, 차트 컴포넌트와 `/api/markets/ohlcv`는 계속 `MarketDataRouter`만 호출하게 유지한다.
 4. provider capability에서 Bybit historical OHLCV 지원 상태를 실제 구현 범위에 맞게 갱신한다.
 5. Binance 현물, Binance 선물, Bybit 현물, Bybit 선물 간 차트 전환 시 드로잉, AI context, chartActions가 `instrumentId + interval` 기준으로 분리되는지 테스트한다.
 
 ## 요구사항 반영 확인
 
 - Next.js + TypeScript 사용: 마일스톤 1
-- TradingView Advanced Charts / Charting Library 사용: 마일스톤 2
+- Lightweight Charts 사용: 마일스톤 2
 - 다중 거래소 public market data provider 구조: 핵심 도메인 구조, 마일스톤 3
 - `MarketDataProvider` interface: 핵심 도메인 구조, 마일스톤 3
 - `MarketDataRouter`: 핵심 도메인 구조, 데이터 흐름, 마일스톤 3
@@ -1001,4 +1001,4 @@ npm run test:e2e
 - AI 임의 숫자 생성 금지: 마일스톤 8, 10
 - 사용자 도형 우선: 마일스톤 6, 11
 - 구조화 JSON 응답: 마일스톤 10
-- TradingView 라이브러리 파일 공개 저장소 제외: 공통 작업 지시문, 마일스톤 2, 12
+- TradingView Advanced Charts 비공개 파일 의존 제거: 공통 작업 지시문, 마일스톤 2, 12

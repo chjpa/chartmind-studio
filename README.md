@@ -1,15 +1,15 @@
 # ChartMind Studio
 
-차트마인드 스튜디오는 개인용 AI 보조 트레이딩 차트 분석 워크스페이스입니다. 현재 단계에서는 Next.js + TypeScript 기반 앱 구조, TradingView Charting Library 연결 지점, 거래소 비종속 market data 추상화, 연결 설정 패널, 기본 AI 패널 자리 표시 영역을 준비했습니다.
+차트마인드 스튜디오는 개인용 AI 보조 트레이딩 차트 분석 워크스페이스입니다. 현재 단계에서는 Next.js + TypeScript 기반 앱 구조, Lightweight Charts 기반 캔들 차트, 거래소 비종속 market data 추상화, 연결 설정 패널, 기본 AI 패널 자리 표시 영역을 준비했습니다.
 
 ## 현재 구조
 
 - `src/app`: App Router 기반 화면 진입점
 - `src/components/ChartWorkspace.tsx`: 왼쪽 차트 워크스페이스 영역
-- `src/components/TradingViewChart.tsx`: TradingView widget 초기화와 라이브러리 누락 안내
+- `src/components/LightweightChart.tsx`: Lightweight Charts 기반 캔들 차트 렌더링
 - `src/components/AiChatPanel.tsx`: 오른쪽 AI 채팅 패널 영역
 - `src/components/ConnectionSettingsPanel.tsx`: AI 연결과 거래소 시세 연결 상태 표시 영역
-- `src/components/PreferencesPanel.tsx`: API 키, 클라우드 AI, 로컬 AI, TradingView 라이브러리 안내를 모아두는 설정 패널
+- `src/components/PreferencesPanel.tsx`: API 키, 클라우드 AI, 로컬 AI, 차트 엔진 안내를 모아두는 설정 패널
 - `src/components/ScenarioPanel.tsx`: 이후 롱, 숏, 관망 시나리오를 표시할 영역
 - `src/lib/config/appBrand.ts`: 제품명과 한국어 설명 문구
 - `src/lib/security/accessPolicy.ts`: 로컬, 사설망, 공개 주소 접근 범위 판정
@@ -18,19 +18,19 @@
 - `src/lib/market`: 거래소 provider를 라우팅하는 market data 추상화
 - `src/lib/market/providerRegistry.ts`: 구현된 거래소 provider 등록소
 - `src/lib/market/exchangeRegistry.ts`: 지원 거래소와 시장 유형 설정
-- `src/lib/tradingview`: TradingView datafeed, 타입, 심볼 매핑 유틸
+- `src/lib/tradingview`: 기존 ticker 규칙과 심볼 매핑 유틸. 이름은 이전 구조와 테스트 호환을 위해 유지합니다.
 - `src/store/chartStore.ts`: 선택된 거래소, 시장 유형, 상품, 인터벌, 현재 가격, 선택된 도형 ID 상태 관리
 
 ## 현재 화면
 
 화면은 좌우 2단 구조입니다.
 
-- 왼쪽: TradingView 차트 워크스페이스 영역
+- 왼쪽: Lightweight Charts 차트 워크스페이스 영역
 - 오른쪽: AI 채팅 자리 표시 영역과 시나리오 자리 표시 영역
 
 차트 워크스페이스는 `1분할`, `2분할`, `4분할` 멀티 차트를 지원합니다. 같은 instrument를 여러 차트에 열어두면 인터벌, 선택 도형, 지표 상태를 함께 맞추고, 서로 다른 instrument를 보고 있으면 독립적으로 동작합니다. AI 채팅은 현재 선택된 활성 차트 기준으로만 분석합니다.
 
-`public/charting_library` 경로에 TradingView Charting Library 파일이 없으면 화면에 한국어 안내 문구를 표시합니다. 라이브러리 원본 파일은 저장소에 포함하지 않습니다.
+현재 MVP는 별도 승인 파일 없이 설치 가능한 `lightweight-charts` 패키지로 캔들 차트를 표시합니다. TradingView Advanced Charts / Charting Library는 승인과 비공개 파일 관리가 필요하므로 MVP 필수 범위에서 제외했습니다.
 
 거래소 목록은 registry 설정에서 가져오며, 아직 실제 시세 연결이 구현되지 않은 거래소는 준비 중 상태로 표시합니다.
 
@@ -73,7 +73,7 @@ MarketSelector는 현재 선택한 instrument의 데이터 제공 범위도 함�
 ## 심볼 규칙
 
 - 내부 instrument id: `exchange:marketType:BASE/QUOTE[:SETTLE]`
-- TradingView ticker: `EXCHANGE:MARKET_TYPE:BASEQUOTE`
+- 차트 ticker: `EXCHANGE:MARKET_TYPE:BASEQUOTE`
 - 예: `binance:spot:BTC/USDT` ↔ `BINANCE:SPOT:BTCUSDT`
 - 예: `binance:linear_perp:BTC/USDT:USDT` ↔ `BINANCE:PERP:BTCUSDT`
 
@@ -85,7 +85,7 @@ MarketSelector는 현재 선택한 instrument의 데이터 제공 범위도 함�
 - `providers/binanceRestProvider.ts`: Binance 현물과 USDT 무기한 선물의 과거 OHLCV를 실제 Binance 공개 REST API에서 가져옵니다. 현물은 `/api/v3/klines`, USDT 무기한 선물은 `/fapi/v1/klines`를 사용합니다.
 - `providers/ccxtRestProvider.ts`: CCXT 형식의 REST provider입니다. 현재 레포에는 `ccxt` 패키지가 설치되어 있지 않으므로 직접 의존성으로 묶지 않고, 서버 런타임에서만 동적 import하도록 두었습니다. 테스트에서는 fake client를 주입합니다.
 - `providers/nativeProvider.ts`: 거래소별 native REST adapter를 `MarketDataProvider`로 감싸는 구조입니다.
-- `timeframeMapper.ts`: 앱 interval과 TradingView resolution을 CCXT timeframe 및 timestamp로 변환합니다.
+- `timeframeMapper.ts`: 앱 interval을 거래소 provider용 timeframe 및 timestamp로 변환합니다.
 
 CCXT provider는 `market.spot`, `market.swap`, `market.future`, `market.linear`, `market.inverse` 정보를 사용해 `spot`, `linear_perp`, `inverse_perp`, `dated_future`로 정규화합니다. 거래소별 특이사항은 provider 또는 adapter 내부에서 처리합니다.
 
@@ -127,7 +127,9 @@ AI chartContext에는 `capabilities`도 포함됩니다. `historicalOHLCV`, `rea
 
 분석 결과에서 생성되는 자동 지지/저항/추세선 도형은 `instrumentId + interval` 기준으로 저장합니다. 재분석 시 같은 스코프의 순수 `engine` 도형만 교체하고, 사용자가 수정한 자동 도형은 `engine_modified_by_user`로 보존합니다. 따라서 Binance 현물의 자동 도형이 Bybit 선물 차트에 섞이지 않습니다.
 
-TradingView에서 감지한 도형은 `drawingBridge`를 통해 현재 `Instrument` 기준으로 정규화합니다. AI가 반환한 chart action도 `instrumentId + interval`이 현재 차트와 일치할 때만 도형으로 변환되므로, 같은 `BTCUSDT`라도 현물/선물 또는 거래소가 다르면 적용되지 않습니다.
+차트에서 감지한 도형은 `drawingBridge`를 통해 현재 `Instrument` 기준으로 정규화합니다. AI가 반환한 chart action도 `instrumentId + interval`이 현재 차트와 일치할 때만 도형으로 변환되므로, 같은 `BTCUSDT`라도 현물/선물 또는 거래소가 다르면 적용되지 않습니다.
+
+로컬 실행 환경에서는 작도를 서버의 `data/drawings.json` 파일에 저장합니다. 이 파일은 개인 작업 데이터이므로 Git에는 올리지 않으며, 이후 SQLite 같은 DB 저장소로 바꿀 수 있도록 `DrawingRepository` 인터페이스 뒤에 격리되어 있습니다.
 
 ## AI 채팅 API
 

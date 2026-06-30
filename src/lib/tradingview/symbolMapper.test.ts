@@ -6,6 +6,8 @@ import {
   formatInstrumentBadgeLabel,
   formatInstrumentIdentity,
   formatMarketTypeLabel,
+  formatTradingViewMarketKind,
+  formatTradingViewLikeSymbol,
   instrumentToSymbolInfo,
   instrumentToTradingViewSymbol,
   normalizeExchangeSymbol,
@@ -100,26 +102,37 @@ describe("symbolMapper", () => {
   });
 
   it("화면 표시용 심볼과 내부 id를 분리한다", () => {
-    assert.equal(formatDisplaySymbol(spotInstrument), "BTC/USDT");
-    assert.equal(formatDisplaySymbol(perpInstrument), "BTC/USDT 무기한");
+    assert.equal(formatDisplaySymbol(spotInstrument), "BTCUSDT");
+    assert.equal(formatDisplaySymbol(perpInstrument), "BTCUSDT.P");
+    assert.equal(formatTradingViewLikeSymbol(inversePerpInstrument), "BTCUSD.P");
+    assert.equal(
+      formatTradingViewLikeSymbol({
+        ...perpInstrument,
+        marketType: "dated_future",
+        symbol: "BTCUSDT_260327"
+      }),
+      "BTCUSDT_260327"
+    );
   });
 
   it("차트 상단과 TradingView description에 쓸 instrument 정체성을 만든다", () => {
     assert.equal(formatMarketTypeLabel(spotInstrument), "현물");
     assert.equal(formatMarketTypeLabel(perpInstrument), "USDT 무기한 선물");
     assert.equal(formatMarketTypeLabel(inversePerpInstrument), "코인 무기한 선물");
-    assert.equal(formatInstrumentBadgeLabel(spotInstrument), "현물");
-    assert.equal(formatInstrumentBadgeLabel(perpInstrument), "선물");
-    assert.equal(formatInstrumentIdentity(spotInstrument), "BTC/USDT · Binance · 현물");
-    assert.equal(formatInstrumentIdentity(perpInstrument), "BTC/USDT:USDT · Binance · USDT 무기한 선물");
-    assert.equal(formatInstrumentIdentity(inversePerpInstrument), "BTC/USD:BTC · Binance · 코인 무기한 선물");
+    assert.equal(formatInstrumentBadgeLabel(spotInstrument), "BTCUSDT");
+    assert.equal(formatInstrumentBadgeLabel(perpInstrument), "BTCUSDT.P");
+    assert.equal(formatTradingViewMarketKind(spotInstrument), "spot");
+    assert.equal(formatTradingViewMarketKind(perpInstrument), "swap");
+    assert.equal(formatInstrumentIdentity(spotInstrument), "BTCUSDT · Binance");
+    assert.equal(formatInstrumentIdentity(perpInstrument), "BTCUSDT.P · Binance");
+    assert.equal(formatInstrumentIdentity(inversePerpInstrument), "BTCUSD.P · Binance");
   });
 
   it("TradingView symbol description에 거래소와 시장 유형을 포함한다", () => {
-    assert.equal(instrumentToSymbolInfo(spotInstrument).description, "BTC/USDT · Binance · 현물");
+    assert.equal(instrumentToSymbolInfo(spotInstrument).description, "BTCUSDT · Binance");
     assert.equal(
       instrumentToSymbolInfo(perpInstrument).description,
-      "BTC/USDT:USDT · Binance · USDT 무기한 선물"
+      "BTCUSDT.P · Binance"
     );
   });
 });

@@ -131,7 +131,7 @@ describe("datafeed", () => {
     assert.deepEqual(requests, ["/api/markets/instruments?query=BTC&exchange=demo&marketType=linear_perp"]);
     assert.deepEqual(results, [
       {
-        symbol: "BTC/USDT 무기한",
+        symbol: "BTCUSDT.P",
         full_name: "DEMO:PERP:BTCUSDT",
         description: "Demo BTC/USDT USDT 무기한 선물",
         exchange: "demo",
@@ -150,9 +150,9 @@ describe("datafeed", () => {
 
     assert.equal(requests[0], "/api/markets/instruments?query=BTC%2FUSDT&exchange=demo&marketType=linear_perp");
     assert.deepEqual(symbolInfo, {
-      name: "BTC/USDT 무기한",
+      name: "BTCUSDT.P",
       ticker: "DEMO:PERP:BTCUSDT",
-      description: "BTC/USDT:USDT · Demo · USDT 무기한 선물",
+      description: "BTCUSDT.P · Demo",
       type: "crypto",
       session: "24x7",
       timezone: "Etc/UTC",

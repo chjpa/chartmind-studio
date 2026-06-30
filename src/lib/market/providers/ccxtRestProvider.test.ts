@@ -50,7 +50,7 @@ describe("ccxtRestProvider", () => {
       quote: "USDT",
       settle: "USDT",
       symbol: "BTC/USDT:USDT",
-      displaySymbol: "BTC/USDT 무기한",
+      displaySymbol: "BTCUSDT.P",
       tradingViewTicker: "DEMO:PERP:BTCUSDT",
       description: "Demo BTC/USDT USDT 무기한 선물",
       priceScale: 100,

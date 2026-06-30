@@ -26,7 +26,7 @@ export const createInitialChartState = (): ChartState => ({
   selectedInterval: "60",
   currentPrice: null,
   selectedDrawingId: null,
-  selectedIndicators: []
+  selectedIndicators: ["volume", "rsi"]
 });
 
 export const createChartPanelState = (chartId: string, baseState: ChartState = createInitialChartState()): ChartPanelState => ({
